@@ -2,6 +2,8 @@
 
 Move the lab's KUKA LBR iiwa 7 from your own computer, with the same programs that run on the lab laptop.
 
+**All commands on one page:** [CHEATSHEET.md](CHEATSHEET.md) (printable: [CHEATSHEET.pdf](CHEATSHEET.pdf)).
+
 | Program | What it does | Start |
 | --- | --- | --- |
 | Mirror window | A PyBullet twin of the iiwa 7 runs on your computer and the real robot follows it. The window has joint, Cartesian and program tabs. It is also the way into your own pipeline (section 6) | `bash scripts/open_mirror_windows.sh` |
