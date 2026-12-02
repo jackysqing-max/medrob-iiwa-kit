@@ -41,6 +41,11 @@ clone() {   # clone <url> <dir> <commit or tag>
 clone https://github.com/lbr-stack/fri.git fri 1995140f591e0e8be6010c28b896f1c72ac9e18c                       # branch fri-1.16
 clone https://github.com/lbr-stack/lbr_fri_idl.git lbr_fri_idl e422bff2b3d70ec47853145b35645980df623a60       # branch fri-1
 clone https://github.com/lbr-stack/lbr_fri_ros2_stack.git lbr_fri_ros2_stack humble-v2.2.3
+# Same driver configuration as the lab laptop that moves the robot: FRI client SDK 1.16 (the file in the tag says 1.15)
+SYS_CFG="$K/lbr_stack/src/lbr_fri_ros2_stack/lbr_description/ros2_control/lbr_system_config.yaml"
+sed -i 's/^\(    minor_version:\) 15$/\1 16/' "$SYS_CFG"
+grep -q "^    minor_version: 16$" "$SYS_CFG" || { echo "could not set the FRI version in $SYS_CFG"; exit 1; }
+echo "  driver configuration: FRI client SDK 1.16, port 30200"
 # Gazebo and the MoveIt extras are only needed by lbr-stack's simulation and MoveIt demos, not by these tools
 SKIP_KEYS="gz_ros2_control ros_gz_sim ros_gz_bridge moveit_planners moveit_planners_chomp moveit_setup_assistant"
 cd "$K/lbr_stack"

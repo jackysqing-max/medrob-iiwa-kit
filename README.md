@@ -82,28 +82,30 @@ To try the Cartesian window by hand on mock hardware: terminal 1 `bash scripts/t
 ## 3. Network to the robot (once per computer)
 
 1. Connect an Ethernet cable from your computer to the X66 port of the KUKA controller.
-2. Give that interface the address **192.168.10.11/24**. The lab's LBRServer only sends to this address.
+2. Run:
 
    ```bash
-   nmcli device                          # find your Ethernet interface, e.g. enp3s0 or enx...
-   nmcli con add type ethernet ifname <interface> con-name kuka-fri ipv4.method manual ipv4.addresses 192.168.10.11/24
-   nmcli con up kuka-fri
-   ping -c 3 192.168.10.10               # the controller must answer
+   bash ~/medrob_iiwa_kit/scripts/setup_network.sh
    ```
 
-3. If the firewall is on (`sudo ufw status`), let FRI through. Without this rule the driver waits forever with
-   `Awaiting robot heartbeat`:
+   It finds your Ethernet port, gives it the address **192.168.10.11/24** (the lab's LBRServer only sends to this
+   address; no gateway, so your internet stays on Wi-Fi), checks that the controller (192.168.10.10) answers, and
+   warns when another connection is also on 192.168.10.x. With several Ethernet ports it lists them: run it again
+   with the port's name. Ubuntu may ask for your password.
+3. If it says that the firewall is on, run the `sudo ufw allow ...` line it prints, once. Without it the driver waits
+   forever with `Awaiting robot heartbeat`.
 
-   ```bash
-   sudo ufw allow in from 192.168.10.10 to any port 30200 proto udp
-   ```
+The same by hand: `nmcli con add type ethernet ifname <port> con-name kuka-fri ipv4.method manual ipv4.addresses
+192.168.10.11/24`, `nmcli con up kuka-fri`, `ping -c 3 192.168.10.10`, and if ufw is on
+`sudo ufw allow in from 192.168.10.10 to any port 30200 proto udp`.
 
 Only one computer at a time can be on the robot network with this address, and only one driver can run at a time
 (both use UDP port 30200).
 
 ## 4. Start the robot
 
-**Driver first, then LBRServer.**
+**Driver first, then LBRServer.** With the cable plugged in and section 3 done, the quickest way is
+`bash ~/medrob_iiwa_kit/scripts/open_mirror_windows.sh` (it starts the driver), then step 2 below.
 
 1. Driver. The mirror script starts it for you; for the other programs:
 
@@ -199,7 +201,7 @@ Try every new path on the twin alone first, with the mirror disarmed.
 
 | Folder | Content |
 | --- | --- |
-| `scripts/` | `install.sh`, `env.sh`, `open_mirror_windows.sh`, mock tests, `twist_mock.sh`, `mirror_demo_auto.py` (scripted align, arm, small A1 move, disarm) |
+| `scripts/` | `install.sh`, `env.sh`, `setup_network.sh`, `open_mirror_windows.sh`, mock tests, `twist_mock.sh`, `mirror_demo_auto.py` (scripted align, arm, small A1 move, disarm) |
 | `ros2_ws/src/medrob_lab_demos/` | ROS 2 package: `sim_to_real_mirror`, `mirror_view` (window with tabs), `twin_program`, `cartesian_jog`; the mirror's safety limits in `config/mirror_safe.yaml` |
 | `lbr_pybullet_ros/` | the PyBullet twin (packages `lbr_pybullet_tutorial`, `lbr_pybullet_control`) |
 | `twin/`, `config/` | robot model files (`*.in` templates; `install.sh` writes the final files), DDS profile |
